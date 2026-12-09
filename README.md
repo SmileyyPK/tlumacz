@@ -167,3 +167,7 @@ Program nie zapisuje historii tłumaczeń.
 - Darmowe MyMemory ma limit ok. **5000 znaków dziennie**; jedno zapytanie to maks. 500 znaków.
 - Na Windowsie programy uruchomione „jako administrator” nie przyjmują symulowanego `Ctrl+C`.
 - Definicje pochodzą z angielskiej Wiktionary — dla polskich słów znaczenia są po angielsku.
+
+## 📄 Licencja
+
+MIT – możesz używać, zmieniać i rozpowszechniać ten kod, jeśli zostawisz informację o autorze. Pełna treść jest w pliku [LICENSE](LICENSE).
