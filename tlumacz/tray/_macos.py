@@ -94,6 +94,8 @@ class Tray:
 
     def refresh(self) -> None:
         """Zaznacza ✓ przy aktualnym języku i opcji definicji (przed każdym otwarciem menu)."""
+        if not hasattr(self, "_definitions_item"):
+            return  # menu jeszcze nie powstało
         current = self.actions.target_language()
         for code, item in self._language_items.items():
             item.setState_(1 if code == current else 0)
