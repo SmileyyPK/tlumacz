@@ -47,6 +47,18 @@ Działa na macOS i Windowsie, siedzi cicho w pasku menu / zasobniku.
             └──────────────────────────────────────────┘
 ```
 
+## 📥 Pobierz
+
+Gotowe wersje, bez instalowania Pythona ani Xcode, są w [Releases](https://github.com/SmileyyPK/tlumacz/releases/latest) i na stronie [smileyypk.github.io](https://smileyypk.github.io):
+
+| System | Plik |
+|---|---|
+| macOS – Apple Silicon (M1 i nowsze) | [Tlumacz-macOS-AppleSilicon.zip](https://github.com/SmileyyPK/tlumacz/releases/latest/download/Tlumacz-macOS-AppleSilicon.zip) |
+| macOS – Intel | [Tlumacz-macOS-Intel.zip](https://github.com/SmileyyPK/tlumacz/releases/latest/download/Tlumacz-macOS-Intel.zip) |
+| Windows 10/11 | [Tlumacz-Windows.exe](https://github.com/SmileyyPK/tlumacz/releases/latest/download/Tlumacz-Windows.exe) |
+
+Aplikacje nie są podpisane płatnym certyfikatem Apple ani Microsoft, więc przy pierwszym uruchomieniu system zapyta o zgodę: na macOS **Ustawienia systemowe → Prywatność i ochrona → Otwórz mimo to**, na Windows **Więcej informacji → Uruchom mimo to**. Na macOS pobrana aplikacja poprosi też o dostęp w **Dostępności** (do kopiowania zaznaczenia).
+
 ## 🚀 Instalacja
 
 **macOS** — Python 3.10+ z Tk (`brew install python-tk@3.12`):
