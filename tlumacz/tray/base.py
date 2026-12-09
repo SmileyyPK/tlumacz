@@ -1,0 +1,19 @@
+"""Co ikonka w pasku menu / zasobniku musi umieć wywołać w aplikacji."""
+
+from __future__ import annotations
+
+from typing import Callable, Protocol
+
+
+class TrayActions(Protocol):
+    hotkey_label: str
+
+    def call_soon(self, func: Callable[[], None]) -> None:
+        """Wykonaj w wątku okna (bezpieczne z każdego wątku)."""
+
+    def translate_selection(self) -> None: ...
+    def target_language(self) -> str: ...
+    def set_target_language(self, code: str) -> None: ...
+    def definitions_enabled(self) -> bool: ...
+    def toggle_definitions(self) -> None: ...
+    def quit(self) -> None: ...
