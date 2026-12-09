@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import tkinter as tk
 from tkinter import font as tkfont
-from typing import Sequence
+from typing import Callable, Optional, Sequence
 
 from .dictionary import Definition
 from .translate import Translation
@@ -21,11 +21,14 @@ BORDER = "#3B4252"
 
 
 class Bubble(tk.Toplevel):
-    def __init__(self, master: tk.Misc, x: int, y: int) -> None:
+    def __init__(
+        self, master: tk.Misc, x: int, y: int, on_close: Optional[Callable[[bool], None]] = None
+    ) -> None:
         super().__init__(master, bg=BG, highlightthickness=1, highlightbackground=BORDER)
         self.withdraw()
         self.anchor = (x, y)
         self._closed = False
+        self.on_close = on_close
         self.translation_text = ""
 
         self.overrideredirect(True)  # bez paska tytułu — wygląda jak dymek
@@ -40,7 +43,7 @@ class Bubble(tk.Toplevel):
         self.body = tk.Frame(self, bg=BG, padx=16, pady=12)
         self.body.pack(fill="both", expand=True)
 
-        self.bind("<Escape>", lambda _: self.close())
+        self.bind("<Escape>", lambda _: self.close(by_user=True))
         self.bind("<FocusOut>", self._on_focus_out)
 
     # ---------- treść ----------
@@ -79,9 +82,9 @@ class Bubble(tk.Toplevel):
         tk.Label(footer, text="Esc zamyka", font=self.f_small, fg=MUTED, bg=BG).pack(side="right")
         self._place()
 
-    def show_error(self, message: str) -> None:
+    def show_error(self, message: str, title: str = "Nie udało się") -> None:
         self._clear()
-        self._label("Nie udało się", self.f_main, ERROR)
+        self._label(title, self.f_main, ERROR if title == "Nie udało się" else ACCENT)
         self._label(message, self.f_text, FG, pady=(4, 0))
         self._place()
 
@@ -113,7 +116,7 @@ class Bubble(tk.Toplevel):
         if self.translation_text:
             self.clipboard_clear()
             self.clipboard_append(self.translation_text)
-            self.close()
+            self.close(by_user=True)
 
     def _on_focus_out(self, _event) -> None:
         # Kliknięcie w inną aplikację zamyka dymek. Odczekujemy chwilę, bo przy
@@ -122,12 +125,14 @@ class Bubble(tk.Toplevel):
 
     def _close_if_unfocused(self) -> None:
         if not self._closed and self.focus_get() is None:
-            self.close()
+            self.close(by_user=False)  # kliknięto w inną aplikację — ona już ma fokus
 
-    def close(self) -> None:
+    def close(self, by_user: bool = True) -> None:
         if not self._closed:
             self._closed = True
             self.destroy()
+            if self.on_close is not None:
+                self.on_close(by_user)
 
 
 def _shorten(text: str, limit: int = 60) -> str:
