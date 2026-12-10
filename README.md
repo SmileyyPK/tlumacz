@@ -63,6 +63,7 @@ Nie trzeba żadnego konta ani klucza API.
 | 📋 | **Schowek jest bezpieczny** | Program na chwilę kopiuje zaznaczenie, a potem przywraca to, co miałeś w schowku. |
 | 🌍 | **7 języków docelowych** | Polski, angielski, niemiecki, hiszpański, francuski, włoski, ukraiński (wybór w menu). |
 | 🔔 | **Powiadomienie o aktualizacji** | Przy starcie i raz na dobę sprawdza na GitHubie, czy jest nowa wersja. Gdy jest, pokazuje dymek z przyciskiem **Pobierz**, a w menu pojawia się **Pobierz nową wersję**. |
+| 🚀 | **Start przy logowaniu** | Jedna pozycja w menu. Po zalogowaniu Tłumacz czeka w pasku menu / zasobniku. |
 | 🆓 | **Bez kluczy i kont** | Darmowe API MyMemory i Wiktionary. Instalujesz i działa. |
 
 ## Jak to wygląda
@@ -106,6 +107,7 @@ i na stronie [smileyypk.github.io](https://smileyypk.github.io):
    zgody. Przy pierwszym użyciu skrótu system sam o nią zapyta: **Ustawienia systemowe → Prywatność i ochrona →
    Dostępność** → włącz **Tłumacz**, a potem uruchom go ponownie.
 3. W pasku menu (🌐) albo w zasobniku obok zegara (**Tł**) pojawi się ikona. Okna głównego nie ma.
+4. **Start razem z systemem:** w menu zaznacz **Uruchamiaj przy logowaniu**.
 
 > Na Windowsie żadne zgody nie są potrzebne.
 
@@ -116,7 +118,7 @@ i na stronie [smileyypk.github.io](https://smileyypk.github.io):
 3. Czytaj. **Esc** (albo **Zamknij**) zamyka dymek i wraca do Twojej aplikacji, **Kopiuj** kopiuje tłumaczenie.
 
 **Menu** (🌐 w pasku menu, **Tł** w zasobniku): **Przetłumacz zaznaczenie**, **Tłumacz na** (7 języków),
-**Definicje pojedynczych słów** (włącz/wyłącz), **Sprawdź aktualizacje** (albo **Pobierz nową wersję**, gdy jest),
+**Definicje pojedynczych słów** (włącz/wyłącz), **Uruchamiaj przy logowaniu**, **Sprawdź aktualizacje** (albo **Pobierz nową wersję**, gdy jest),
 **Zakończ**. Ustawienia zapisują się w `~/.tlumacz/settings.json`.
 
 ## Prywatność
@@ -138,6 +140,9 @@ i na stronie [smileyypk.github.io](https://smileyypk.github.io):
   uruchom Tłumacza ponownie. Przy wersji ze źródeł zgodę dostaje aplikacja, z której go uruchamiasz
   (Terminal, iTerm, VS Code…).
 - **Skrót nie działa:** inny program mógł zająć tę samą kombinację.
+- **Nie startuje po zalogowaniu:** po przeniesieniu aplikacji (np. do **Aplikacji**) uruchom ją raz ręcznie,
+  a sama poprawi zapisaną ścieżkę. Na macOS sprawdź też **Ustawienia systemowe → Ogólne → Rzeczy otwierane
+  podczas logowania** („Pozwól w tle”). Na Windowsie opcja działa tylko w wersji `.exe`.
 
 ## Budowanie ze źródeł
 
@@ -185,6 +190,7 @@ tlumacz/
 ├── dictionary.py       // Wiktionary: definicje słów
 ├── settings.py         // ~/.tlumacz/settings.json
 ├── updates.py          // sprawdzanie aktualizacji (GitHub Releases)
+├── autostart.py        // start przy logowaniu: LaunchAgent (macOS), klucz Run (Windows)
 ├── hotkey/             // skrót globalny: Carbon (macOS) / RegisterHotKey (Windows)
 ├── selection/          // kopiowanie zaznaczenia i przywracanie schowka
 │   ├── base.py         //   wspólny algorytm
@@ -214,6 +220,11 @@ skrótu zastępuje wolne zapytanie, więc spóźniona odpowiedź nie nadpisze no
 z którego zbudowano aplikację. Dymek o nowej wersji nie zasłoni tłumaczenia: wtedy nowa wersja czeka tylko
 w menu. Uruchomiony ze źródeł Tłumacz sprawdza aktualizacje tylko z menu.
 
+**Start przy logowaniu.** Na macOS `autostart.py` zapisuje agenta
+`~/Library/LaunchAgents/pl.smileyy.tlumacz.plist`, na Windowsie ścieżkę do `.exe` w kluczu
+`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. Bez uprawnień administratora. Przy każdym starcie
+Tłumacz sprawdza, czy zapisana ścieżka wciąż jest aktualna.
+
 **Język.** MyMemory wykrywa język źródłowy. Jeśli tekst już jest w języku docelowym, Tłumacz tłumaczy na
 zapasowy (polski ↔ angielski).
 
@@ -229,7 +240,7 @@ git push --tags
 
 ## Odinstalowanie
 
-1. Menu (🌐 / **Tł**) → **Zakończ**.
+1. Menu (🌐 / **Tł**) → odznacz **Uruchamiaj przy logowaniu**, potem **Zakończ**.
 2. Usuń `Tlumacz.app` z **Aplikacji** albo plik `Tlumacz-Windows.exe`.
 3. Usuń ustawienia: folder `~/.tlumacz` (na Windowsie `%USERPROFILE%\.tlumacz`).
 4. macOS: opcjonalnie usuń aplikację z listy w **Prywatność i ochrona → Dostępność**.
