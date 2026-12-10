@@ -62,6 +62,7 @@ Nie trzeba żadnego konta ani klucza API.
 | 📖 | **Definicje słów** | Przy jednym słowie dostajesz część mowy i do 3 znaczeń z Wiktionary. |
 | 📋 | **Schowek jest bezpieczny** | Program na chwilę kopiuje zaznaczenie, a potem przywraca to, co miałeś w schowku. |
 | 🌍 | **7 języków docelowych** | Polski, angielski, niemiecki, hiszpański, francuski, włoski, ukraiński (wybór w menu). |
+| 🔔 | **Powiadomienie o aktualizacji** | Przy starcie i raz na dobę sprawdza na GitHubie, czy jest nowa wersja. Gdy jest, pokazuje dymek z przyciskiem **Pobierz**, a w menu pojawia się **Pobierz nową wersję**. |
 | 🆓 | **Bez kluczy i kont** | Darmowe API MyMemory i Wiktionary. Instalujesz i działa. |
 
 ## Jak to wygląda
@@ -115,13 +116,16 @@ i na stronie [smileyypk.github.io](https://smileyypk.github.io):
 3. Czytaj. **Esc** (albo **Zamknij**) zamyka dymek i wraca do Twojej aplikacji, **Kopiuj** kopiuje tłumaczenie.
 
 **Menu** (🌐 w pasku menu, **Tł** w zasobniku): **Przetłumacz zaznaczenie**, **Tłumacz na** (7 języków),
-**Definicje pojedynczych słów** (włącz/wyłącz), **Zakończ**. Ustawienia zapisują się w `~/.tlumacz/settings.json`.
+**Definicje pojedynczych słów** (włącz/wyłącz), **Sprawdź aktualizacje** (albo **Pobierz nową wersję**, gdy jest),
+**Zakończ**. Ustawienia zapisują się w `~/.tlumacz/settings.json`.
 
 ## Prywatność
 
 - 🌐 **Zaznaczony tekst jest wysyłany** do darmowych serwisów **MyMemory** (tłumaczenie) i **Wiktionary**
   (definicje), i tylko wtedy, gdy wciśniesz skrót. Nie tłumacz w ten sposób haseł, danych osobowych ani poufnych
   dokumentów.
+- 🔔 **Sprawdzanie aktualizacji:** jedno zapytanie do `api.github.com` o najnowsze wydanie, bez żadnych Twoich
+  danych. Automatyczne sprawdzanie wyłączysz zmienną środowiskową `SMILEYY_NO_UPDATE_CHECK=1`.
 - 📝 **Bez historii.** Program nie zapisuje tłumaczeń.
 - 📋 **Schowek wraca na miejsce:** wszystkie formaty (tekst, RTF, HTML, obrazki) są przywracane po odczytaniu zaznaczenia.
 
@@ -180,6 +184,7 @@ tlumacz/
 ├── translate.py        // MyMemory: tłumaczenie + wykrywanie języka
 ├── dictionary.py       // Wiktionary: definicje słów
 ├── settings.py         // ~/.tlumacz/settings.json
+├── updates.py          // sprawdzanie aktualizacji (GitHub Releases)
 ├── hotkey/             // skrót globalny: Carbon (macOS) / RegisterHotKey (Windows)
 ├── selection/          // kopiowanie zaznaczenia i przywracanie schowka
 │   ├── base.py         //   wspólny algorytm
@@ -204,6 +209,10 @@ potem symuluje kopiowanie (`CGEventPost` na macOS, `SendInput` na Windowsie) i o
 
 **Wątki.** Kopiowanie i zapytania do sieci idą w tle, a okno dostaje wyniki przez kolejkę. Nowe wciśnięcie
 skrótu zastępuje wolne zapytanie, więc spóźniona odpowiedź nie nadpisze nowej.
+
+**Aktualizacje.** `updates.py` w tle pobiera `releases/latest` z API GitHuba i porównuje numer wersji z tagiem,
+z którego zbudowano aplikację. Dymek o nowej wersji nie zasłoni tłumaczenia: wtedy nowa wersja czeka tylko
+w menu. Uruchomiony ze źródeł Tłumacz sprawdza aktualizacje tylko z menu.
 
 **Język.** MyMemory wykrywa język źródłowy. Jeśli tekst już jest w języku docelowym, Tłumacz tłumaczy na
 zapasowy (polski ↔ angielski).
