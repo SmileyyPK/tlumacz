@@ -35,17 +35,21 @@ Działa na macOS i Windowsie, siedzi cicho w pasku menu / zasobniku.
 ```
           zaznaczony tekst▏
                           ↖ kursor
-            ┌──────────────────────────────────────────┐
-            │ EN → PL   ·   serendipity                │
+            ╭──────────────────────────────────────────╮
+            │ EN → PL                         Tłumacz. │
+            │ serendipity                              │
             │ szczęśliwy traf                          │
-            │                                          │
+            │ ──────────────────────────────────────── │
             │ rzeczownik                               │
-            │ 1. The phenomenon of making an unplanned,│
-            │    fortunate discovery…                  │
-            │                                          │
-            │ [ Kopiuj ]                   Esc zamyka  │
-            └──────────────────────────────────────────┘
+            │ 01  The phenomenon of making an          │
+            │     unplanned, fortunate discovery…      │
+            │ ──────────────────────────────────────── │
+            │ [ Kopiuj ]               [ Zamknij esc ] │
+            ╰──────────────────────────────────────────╯
 ```
+
+Dymek ma ten sam wygląd co strona [smileyypk.github.io](https://smileyypk.github.io): czarna karta,
+czerwony akcent, czcionki Space Grotesk i JetBrains Mono (dołączone do programu).
 
 ## 📥 Pobierz
 
@@ -92,7 +96,7 @@ pythonw -m tlumacz
 
 1. Zaznacz tekst gdziekolwiek.
 2. Wciśnij **`⌃⌘T`** (macOS) albo **`Ctrl+Alt+T`** (Windows).
-3. Czytaj. **Esc** zamyka dymek i wraca do Twojej aplikacji, **Kopiuj** wkleja tłumaczenie do schowka.
+3. Czytaj. **Esc** (albo **Zamknij**) zamyka dymek i wraca do Twojej aplikacji, **Kopiuj** wkleja tłumaczenie do schowka.
 
 W pasku menu (🌐) albo w zasobniku (**Tł**) zmienisz język docelowy, wyłączysz definicje
 i zamkniesz program. Ustawienia zapisują się w `~/.tlumacz/settings.json`.
@@ -135,6 +139,8 @@ tlumacz/
 ├── __main__.py         # start
 ├── app.py              # łączy wszystko: skrót → zaznaczenie → tłumaczenie → dymek
 ├── popup.py            # dymek przy kursorze (tkinter)
+├── fonts.py            # czcionki strony dla Tk (rejestrowane tylko dla procesu)
+├── assets/fonts/       # Space Grotesk + JetBrains Mono (licencja OFL)
 ├── translate.py        # MyMemory: tłumaczenie + wykrywanie języka
 ├── dictionary.py       # Wiktionary: definicje słów
 ├── settings.py         # ~/.tlumacz/settings.json
@@ -171,3 +177,5 @@ Program nie zapisuje historii tłumaczeń.
 ## 📄 Licencja
 
 MIT – możesz używać, zmieniać i rozpowszechniać ten kod, jeśli zostawisz informację o autorze. Pełna treść jest w pliku [LICENSE](LICENSE).
+
+Czcionki [Space Grotesk](https://github.com/floriankarsten/space-grotesk) i [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) w `tlumacz/assets/fonts/` są na licencji SIL Open Font License 1.1 (pliki `OFL-*.txt` obok czcionek).

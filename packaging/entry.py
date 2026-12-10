@@ -14,7 +14,13 @@ if os.environ.get("SMOKE_TEST"):  # CI: czy spakowana aplikacja ma wszystkie mod
     import tlumacz.selection  # noqa: F401
     import tlumacz.tray  # noqa: F401
 
+    from tlumacz.fonts import FONT_DIR, load_fonts
+
     print("Tcl/Tk", tkinter.Tcl().eval("info patchlevel"))
+    fonts = sorted(path.name for path in FONT_DIR.glob("*.ttf"))
+    if not fonts:
+        sys.exit(f"Brak czcionek w paczce: {FONT_DIR}")
+    print("Czcionki:", ", ".join(fonts), "(zarejestrowane)" if load_fonts() else "(systemowe zamienniki)")
     sys.exit(0)
 
 run()

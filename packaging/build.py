@@ -25,7 +25,9 @@ ENTRY = "packaging/entry.py"
 BUNDLE_ID = "pl.smileyy.tlumacz"
 WINDOWED = True          # False = program konsolowy (okno terminala)
 MENU_BAR_APP = True      # macOS: bez ikony w Docku, tylko w pasku menu
-EXTRA_ARGS = []
+# Czcionki strony (Space Grotesk, JetBrains Mono + licencje OFL) jadą razem z modułem tlumacz.
+# Ścieżka bezwzględna, bo PyInstaller liczy względne od --specpath (build/).
+EXTRA_ARGS = ['--add-data', f"{Path(__file__).resolve().parent.parent / 'tlumacz' / 'assets'}{os.pathsep}tlumacz/assets"]
 MAC_ARGS = []
 WIN_ARGS = ['--hidden-import', 'pystray._win32']
 MAC_PLIST = {}

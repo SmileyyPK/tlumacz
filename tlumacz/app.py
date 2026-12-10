@@ -8,6 +8,7 @@ import tkinter as tk
 from typing import Callable, Optional
 
 from .dictionary import define, is_single_word
+from .fonts import load_fonts
 from .hotkey import GlobalHotkey, HotkeyError
 from .popup import Bubble
 from .selection import PermissionNeeded, default_grabber
@@ -18,6 +19,7 @@ from .tray import FocusKeeper, Tray
 
 class TranslatorApp:
     def __init__(self) -> None:
+        load_fonts()  # Space Grotesk + JetBrains Mono — przed utworzeniem okna
         self.root = tk.Tk()
         self.root.withdraw()  # główne okno jest niewidoczne — pokazujemy tylko dymki
         self.settings = load_settings()

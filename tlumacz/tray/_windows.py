@@ -11,19 +11,24 @@ import threading
 import pystray
 from PIL import Image, ImageDraw, ImageFont
 
+from ..fonts import FONT_DIR
 from ..translate import LANGUAGES
 from .base import TrayActions
 
 
 def _icon_image(size: int = 64) -> Image.Image:
+    """Czerwony kafelek z czarnym „Tł” — kolory i czcionka ze strony smileyy."""
     image = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
-    draw.rounded_rectangle((2, 2, size - 2, size - 2), radius=14, fill="#7AA2F7")
+    draw.rounded_rectangle((2, 2, size - 2, size - 2), radius=14, fill="#ff2a3d")
     try:
-        font = ImageFont.truetype("segoeuib.ttf", 30)
+        font = ImageFont.truetype(str(FONT_DIR / "SpaceGrotesk-Bold.ttf"), 36)
     except OSError:
-        font = ImageFont.load_default()
-    draw.text((size / 2, size / 2), "Tł", fill="#1F2430", font=font, anchor="mm")
+        try:
+            font = ImageFont.truetype("segoeuib.ttf", 30)
+        except OSError:
+            font = ImageFont.load_default()
+    draw.text((size / 2, size / 2), "Tł", fill="#0a0a0a", font=font, anchor="mm")
     return image
 
 
