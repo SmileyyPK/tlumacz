@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import os
 import platform
+import re
 import plistlib
 import shutil
 import subprocess
@@ -42,7 +43,10 @@ IS_WIN = sys.platform == "win32"
 
 def version() -> str:
     ref = os.environ.get("GITHUB_REF_NAME", "")
-    return ref[1:] if ref.startswith("v") else "1.0.0"
+    if ref.startswith("v"):
+        return ref[1:]
+    match = re.search(r'__version__ = "([^"]+)"', (ROOT / "tlumacz" / "__init__.py").read_text("utf-8"))
+    return match.group(1) if match else "0.0.0"
 
 
 def default_platform() -> str:
@@ -70,6 +74,8 @@ def main() -> None:
     shutil.rmtree(DIST, ignore_errors=True)
     shutil.rmtree(ROOT / "build", ignore_errors=True)
     UPLOAD.mkdir(parents=True)
+    # wersja z tagu trafia do aplikacji (okno i sprawdzanie aktualizacji)
+    (ROOT / "tlumacz" / "_build_version.py").write_text(f'VERSION = "{version()}"\n', encoding="utf-8")
 
     args = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean",
             "--name", APP_NAME, "--icon", ROOT / "packaging" / "icon.png",
