@@ -57,6 +57,7 @@ class Tray:
             pystray.MenuItem("Definicje pojedynczych słów", lambda: soon(a.toggle_definitions),
                              checked=lambda _item: a.definitions_enabled()),
             pystray.Menu.SEPARATOR,
+            pystray.MenuItem(lambda _item: a.update_menu_title(), lambda: soon(a.update_clicked)),
             pystray.MenuItem("Zakończ", lambda: soon(a.quit)),
         )
         self._icon = pystray.Icon("tlumacz", _icon_image(), f"Tłumacz ({a.hotkey_label})", menu)

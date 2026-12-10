@@ -111,6 +111,42 @@ class AppTest(unittest.TestCase):
         self.pump(0.1)
         self.assertIsNone(self.app.bubble)
 
+    def fake_update(self, found=None, error=None):
+        def check(repo, app, current, on_result, **kwargs):
+            on_result(found, error)
+        return mock.patch("tlumacz.app.updates.check_in_background", check)
+
+    def test_manual_update_check_shows_new_version_and_menu_entry(self) -> None:
+        from tlumacz.updates import Release
+
+        with self.fake_update(Release("9.0.0", "https://p", "https://d")), \
+                mock.patch("tlumacz.app.webbrowser.open") as browser:
+            self.app.update_clicked()
+            self.pump(0.3)
+            self.assertIn("Nowa wersja 9.0.0", self.texts())
+            self.assertEqual(self.app.update_menu_title(), "Pobierz nową wersję 9.0.0…")
+            self.app.update_clicked()  # drugie kliknięcie w menu pobiera
+            browser.assert_called_once_with("https://d")
+
+    def test_manual_update_check_when_up_to_date(self) -> None:
+        with self.fake_update():
+            self.app.update_clicked()
+            self.pump(0.3)
+        self.assertEqual(self.texts()[0], "Masz najnowszą wersję")
+        self.assertIn("Sprawdź aktualizacje", self.app.update_menu_title())
+
+    def test_background_update_does_not_cover_translation(self) -> None:
+        from tlumacz.updates import Release
+
+        self.app.grabber = FakeGrabber("serendipity")
+        self.app.translate_selection()
+        self.pump()
+        with self.fake_update(Release("9.0.0", "https://p", "https://d")):
+            self.app.check_updates()
+            self.pump(0.3)
+        self.assertIn("[pl] serendipity", self.texts())
+        self.assertIn("9.0.0", self.app.update_menu_title())
+
 
 @unittest.skipUnless(sys.platform == "win32", "tylko Windows")
 class WindowsTrayTest(unittest.TestCase):

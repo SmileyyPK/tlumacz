@@ -220,6 +220,33 @@ class Bubble(tk.Toplevel):
         self._footer()
         self._place()
 
+    def show_update(self, version: str, on_download: Callable[[], None]) -> None:
+        """Powiadomienie o nowej wersji: Pobierz otwiera plik z GitHuba."""
+        self._clear()
+        self._header([("● ", RED), ("AKTUALIZACJA", DIM)])
+        self._label(f"Nowa wersja {version}", self.f_title, FG)
+        self._label("Pobierz ją i zastąp obecną aplikację. Ustawienia zostaną.", self.f_text, MUTED, pady=(6, 0))
+        self._line(pady=(16, 0))
+        row = tk.Frame(self.body, bg=PANEL)
+        row.pack(fill="x", padx=PAD, pady=(12, PAD))
+
+        def download() -> None:
+            on_download()
+            self.close(by_user=True)
+
+        self._button(row, "Pobierz", download).pack(side="left")
+        self._button(row, "Później", lambda: self.close(by_user=True), primary=False, key="esc").pack(side="right")
+        self._place()
+
+    def show_notice(self, title: str, message: str) -> None:
+        """Krótka informacja (np. „Masz najnowszą wersję”)."""
+        self._clear()
+        self._header([("● ", RED), ("AKTUALIZACJA", DIM)])
+        self._label(title, self.f_title, FG)
+        self._label(message, self.f_text, MUTED, pady=(6, 0))
+        self._footer()
+        self._place()
+
     # ---------- okno ----------
 
     def _place(self) -> None:
