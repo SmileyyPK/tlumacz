@@ -147,6 +147,19 @@ class AppTest(unittest.TestCase):
         self.assertIn("[pl] serendipity", self.texts())
         self.assertIn("9.0.0", self.app.update_menu_title())
 
+    @unittest.skipUnless(sys.platform == "darwin", "na Windowsie zapis trafiłby do prawdziwego rejestru")
+    def test_toggle_login_from_menu(self) -> None:
+        from tlumacz import autostart
+
+        self.app.tray = mock.Mock()
+        self.assertFalse(self.app.login_enabled())
+        self.app.toggle_login()
+        self.assertTrue(self.app.login_enabled())
+        self.assertTrue(str(autostart.agent_path()).startswith(self._home.name))
+        self.app.toggle_login()
+        self.assertFalse(self.app.login_enabled())
+        self.assertEqual(self.app.tray.refresh.call_count, 2)
+
 
 @unittest.skipUnless(sys.platform == "win32", "tylko Windows")
 class WindowsTrayTest(unittest.TestCase):

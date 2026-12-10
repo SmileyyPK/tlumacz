@@ -56,6 +56,9 @@ class Tray:
             pystray.MenuItem("Tłumacz na", pystray.Menu(*(language_item(c, n) for c, n in LANGUAGES.items()))),
             pystray.MenuItem("Definicje pojedynczych słów", lambda: soon(a.toggle_definitions),
                              checked=lambda _item: a.definitions_enabled()),
+            # tylko w wersji .exe — z Pythona nie ma czego wpisać do autostartu
+            pystray.MenuItem("Uruchamiaj przy logowaniu", lambda: soon(a.toggle_login),
+                             checked=lambda _item: a.login_enabled(), enabled=lambda _item: a.login_available()),
             pystray.Menu.SEPARATOR,
             pystray.MenuItem(lambda _item: a.update_menu_title(), lambda: soon(a.update_clicked)),
             pystray.MenuItem("Zakończ", lambda: soon(a.quit)),

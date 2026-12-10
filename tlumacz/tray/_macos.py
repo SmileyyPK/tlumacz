@@ -79,6 +79,8 @@ class Tray:
 
         self._definitions_item = self._item("Definicje pojedynczych słów", a.toggle_definitions)
         menu.addItem_(self._definitions_item)
+        self._login_item = self._item("Uruchamiaj przy logowaniu", a.toggle_login)
+        menu.addItem_(self._login_item)
         menu.addItem_(NSMenuItem.separatorItem())
         self._update_item = self._item(a.update_menu_title(), a.update_clicked)
         menu.addItem_(self._update_item)
@@ -102,6 +104,7 @@ class Tray:
         for code, item in self._language_items.items():
             item.setState_(1 if code == current else 0)
         self._definitions_item.setState_(1 if self.actions.definitions_enabled() else 0)
+        self._login_item.setState_(1 if self.actions.login_enabled() else 0)
         self._update_item.setTitle_(self.actions.update_menu_title())
 
     def stop(self) -> None:

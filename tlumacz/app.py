@@ -8,7 +8,7 @@ import tkinter as tk
 import webbrowser
 from typing import Callable, Optional
 
-from . import APP_NAME, REPO, __version__, updates
+from . import APP_NAME, REPO, __version__, autostart, updates
 from .dictionary import define, is_single_word
 from .fonts import load_fonts
 from .hotkey import GlobalHotkey, HotkeyError
@@ -145,6 +145,19 @@ class TranslatorApp:
         self.settings.save()
         self.tray.refresh()
 
+    def login_available(self) -> bool:
+        return autostart.available()
+
+    def login_enabled(self) -> bool:
+        return autostart.is_enabled()
+
+    def toggle_login(self) -> None:
+        try:
+            autostart.set_enabled(not autostart.is_enabled())
+        except OSError as error:
+            self._notice_bubble(manual=True).show_error(str(error.strerror or error), title="Start przy logowaniu")
+        self.tray.refresh()
+
     # ---------- aktualizacje (z menu i raz na dobę) ----------
 
     def update_menu_title(self) -> str:
@@ -192,6 +205,7 @@ class TranslatorApp:
     # ---------- start / koniec ----------
 
     def run(self) -> None:
+        autostart.refresh()  # aplikację przeniesiono? poprawiamy ścieżkę w autostarcie
         try:
             self.hotkey.start()
         except HotkeyError as error:
