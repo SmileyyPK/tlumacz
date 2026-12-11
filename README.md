@@ -138,6 +138,10 @@ Everything is set from the menu and saved in `~/.tlumacz/settings.json`
 The interface language is separate from the translation languages and is applied immediately: the menu switches
 at once and the next bubble is in the new language. Settings files from older versions get English.
 
+**Started from [SmileyyHub](https://github.com/SmileyyPK/SmileyyHub).** The hub passes `--language en|pl`
+(saved like **Language** in the menu) and, for **Open full settings**, `--settings`: there is no settings window,
+so Tłumacz opens its menu by itself right after starting.
+
 ## Privacy
 
 - 🌐 **The selected text is sent** to the free **MyMemory** (translation) and **Wiktionary** (definitions)
