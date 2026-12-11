@@ -9,21 +9,15 @@ from urllib.parse import quote
 
 import requests
 
+from .i18n import has, t
 from .translate import USER_AGENT
 
 API_URL = "https://en.wiktionary.org/api/rest_v1/page/definition/"
 
-PARTS_OF_SPEECH = {
-    "Noun": "rzeczownik",
-    "Verb": "czasownik",
-    "Adjective": "przymiotnik",
-    "Adverb": "przysłówek",
-    "Pronoun": "zaimek",
-    "Preposition": "przyimek",
-    "Conjunction": "spójnik",
-    "Interjection": "wykrzyknik",
-    "Numeral": "liczebnik",
-}
+
+def part_of_speech(name: str) -> str:
+    """„Noun” z Wiktionary → „noun” / „rzeczownik” w języku interfejsu (teksty w i18n.py)."""
+    return t(f"pos.{name}") if has(f"pos.{name}") else name.lower()
 
 
 @dataclass(frozen=True)
@@ -79,5 +73,5 @@ def define(
         meanings = [m for m in meanings if m][:limit]
         if meanings:
             pos = entry.get("partOfSpeech", "")
-            result.append(Definition(PARTS_OF_SPEECH.get(pos, pos.lower()), tuple(meanings)))
+            result.append(Definition(part_of_speech(pos), tuple(meanings)))
     return result[:2]

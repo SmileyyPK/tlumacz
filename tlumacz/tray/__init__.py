@@ -2,11 +2,13 @@
 
 import sys
 
+from ..i18n import t
+
 if sys.platform == "darwin":
     from ._macos import FocusKeeper, Tray
 elif sys.platform == "win32":
     from ._windows import FocusKeeper, Tray
 else:
-    raise ImportError("Tłumacz działa na macOS i Windowsie.")
+    raise ImportError(t("app.unsupported"))
 
 __all__ = ["FocusKeeper", "Tray"]

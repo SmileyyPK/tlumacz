@@ -14,6 +14,8 @@ import pywintypes
 import win32clipboard as wcb
 import win32con
 
+from ..i18n import t
+
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 
 INPUT_KEYBOARD = 1
@@ -65,7 +67,7 @@ def _key(vk: int, up: bool = False) -> INPUT:
 def _send(*inputs: INPUT) -> None:
     array = (INPUT * len(inputs))(*inputs)
     if user32.SendInput(len(inputs), array, ctypes.sizeof(INPUT)) != len(inputs):
-        raise OSError(f"SendInput nie zadziałał (błąd {ctypes.get_last_error()}).")
+        raise OSError(t("err.sendinput", code=ctypes.get_last_error()))
 
 
 def _is_down(vk: int) -> bool:
@@ -96,7 +98,7 @@ class WindowsBackend:
                 return
             except pywintypes.error:
                 time.sleep(0.02)
-        raise OSError("Schowek jest zajęty przez inny program.")
+        raise OSError(t("err.clipboard_busy"))
 
     def snapshot(self) -> list:
         """Zapamiętuje formaty, które da się skopiować jako dane (tekst, HTML, RTF, obrazki DIB…)."""

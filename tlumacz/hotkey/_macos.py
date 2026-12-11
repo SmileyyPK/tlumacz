@@ -11,6 +11,7 @@ import ctypes
 import ctypes.util
 from typing import Callable
 
+from ..i18n import t
 from .base import HotkeyError
 
 carbon = ctypes.cdll.LoadLibrary(ctypes.util.find_library("Carbon"))
@@ -71,13 +72,13 @@ class GlobalHotkey:
             target, self._c_handler, 1, ctypes.byref(spec), None, ctypes.byref(self._handler_ref)
         )
         if status != 0:
-            raise HotkeyError(f"Nie udało się zainstalować obsługi skrótu (kod {status}).")
+            raise HotkeyError(t("err.hotkey_handler", code=status))
         status = carbon.RegisterEventHotKey(
             KEY_T, CMD | CONTROL, EventHotKeyID(_fourcc("tlmc"), 1), target, 0, ctypes.byref(self._hotkey_ref)
         )
         if status != 0:
             self.stop()
-            raise HotkeyError(f"Skrót {self.label} jest zajęty przez inną aplikację (kod {status}).")
+            raise HotkeyError(t("err.hotkey_taken_mac", hotkey=self.label, code=status))
 
     def stop(self) -> None:
         if self._hotkey_ref:

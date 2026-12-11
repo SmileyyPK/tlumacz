@@ -2,6 +2,7 @@
 
 import sys
 
+from ..i18n import t
 from .base import HotkeyError
 
 if sys.platform == "darwin":
@@ -9,6 +10,6 @@ if sys.platform == "darwin":
 elif sys.platform == "win32":
     from ._windows import GlobalHotkey
 else:
-    raise ImportError("Skrót globalny działa na macOS i Windowsie.")
+    raise ImportError(t("err.hotkey_unsupported"))
 
 __all__ = ["GlobalHotkey", "HotkeyError"]

@@ -24,6 +24,7 @@ from Quartz import (
     kCGHIDEventTap,
 )
 
+from ..i18n import t
 from .base import PermissionNeeded
 
 KEY_C = 0x08
@@ -41,10 +42,7 @@ class MacBackend:
 
     def ensure_permission(self) -> None:
         if not is_trusted(prompt=True):
-            raise PermissionNeeded(
-                "Daj zgodę w Ustawieniach systemowych → Prywatność i ochrona → Dostępność "
-                "(dla Terminala lub Pythona), a potem uruchom tłumacza ponownie."
-            )
+            raise PermissionNeeded(t("err.permission"))
 
     def wait_for_modifiers_release(self, timeout: float) -> None:
         deadline = time.monotonic() + timeout

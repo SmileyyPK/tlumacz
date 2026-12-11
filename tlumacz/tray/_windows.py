@@ -12,6 +12,7 @@ import pystray
 from PIL import Image, ImageDraw, ImageFont
 
 from ..fonts import FONT_DIR
+from ..i18n import UI_LANGUAGES, t
 from ..translate import LANGUAGES
 from .base import TrayActions
 
@@ -49,25 +50,38 @@ class Tray:
                 radio=True,
             )
 
+        def ui_language_item(code: str, name: str) -> pystray.MenuItem:
+            return pystray.MenuItem(
+                name,
+                lambda: soon(lambda: a.set_ui_language(code)),
+                checked=lambda _item: a.ui_language() == code,
+                radio=True,
+            )
+
+        # Teksty są funkcjami — pystray pyta o nie przy każdym update_menu(), więc zmiana języka działa od razu.
         menu = pystray.Menu(
-            pystray.MenuItem(f"Przetłumacz zaznaczenie   {a.hotkey_label}",
+            pystray.MenuItem(lambda _item: t("menu.translate", hotkey=a.hotkey_label),
                              lambda: soon(a.translate_selection), default=True),
             pystray.Menu.SEPARATOR,
-            pystray.MenuItem("Tłumacz na", pystray.Menu(*(language_item(c, n) for c, n in LANGUAGES.items()))),
-            pystray.MenuItem("Definicje pojedynczych słów", lambda: soon(a.toggle_definitions),
+            pystray.MenuItem(lambda _item: t("menu.target"),
+                             pystray.Menu(*(language_item(c, n) for c, n in LANGUAGES.items()))),
+            pystray.MenuItem(lambda _item: t("menu.definitions"), lambda: soon(a.toggle_definitions),
                              checked=lambda _item: a.definitions_enabled()),
             # tylko w wersji .exe — z Pythona nie ma czego wpisać do autostartu
-            pystray.MenuItem("Uruchamiaj przy logowaniu", lambda: soon(a.toggle_login),
+            pystray.MenuItem(lambda _item: t("menu.login"), lambda: soon(a.toggle_login),
                              checked=lambda _item: a.login_enabled(), enabled=lambda _item: a.login_available()),
+            pystray.MenuItem(lambda _item: t("menu.language"),
+                             pystray.Menu(*(ui_language_item(c, n) for c, n in UI_LANGUAGES.items()))),
             pystray.Menu.SEPARATOR,
             pystray.MenuItem(lambda _item: a.update_menu_title(), lambda: soon(a.update_clicked)),
-            pystray.MenuItem("Zakończ", lambda: soon(a.quit)),
+            pystray.MenuItem(lambda _item: t("menu.quit"), lambda: soon(a.quit)),
         )
-        self._icon = pystray.Icon("tlumacz", _icon_image(), f"Tłumacz ({a.hotkey_label})", menu)
+        self._icon = pystray.Icon("tlumacz", _icon_image(), t("menu.tooltip", hotkey=a.hotkey_label), menu)
         threading.Thread(target=self._icon.run, name="tray", daemon=True).start()
 
     def refresh(self) -> None:
         if self._icon is not None:
+            self._icon.title = t("menu.tooltip", hotkey=self.actions.hotkey_label)
             self._icon.update_menu()
 
     def stop(self) -> None:

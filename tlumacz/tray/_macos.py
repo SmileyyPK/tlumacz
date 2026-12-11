@@ -21,6 +21,7 @@ from AppKit import (
     NSWorkspace,
 )
 
+from ..i18n import UI_LANGUAGES, t
 from ..translate import LANGUAGES
 from .base import TrayActions
 
@@ -46,6 +47,8 @@ class Tray:
         self.actions = actions
         self._callbacks: list[Callable[[], None]] = []
         self._language_items: dict[str, NSMenuItem] = {}
+        self._ui_language_items: dict[str, NSMenuItem] = {}
+        self._titled: list[tuple[NSMenuItem, Callable[[], str]]] = []  # pozycje z tekstem zależnym od języka
 
     def _item(self, title: str, callback: Callable[[], None], key: str = "") -> NSMenuItem:
         item = NSMenuItem.alloc().initWithTitle_action_keyEquivalent_(title, "clicked:", key)
@@ -53,6 +56,17 @@ class Tray:
         item.setTag_(len(self._callbacks))
         self._callbacks.append(callback)
         return item
+
+    def _titled_item(self, title: Callable[[], str], callback: Callable[[], None], key: str = "") -> NSMenuItem:
+        item = self._item(title(), callback, key)
+        self._titled.append((item, title))
+        return item
+
+    def _submenu(self, title: Callable[[], str], submenu: NSMenu) -> NSMenuItem:
+        parent = NSMenuItem.alloc().initWithTitle_action_keyEquivalent_(title(), None, "")
+        parent.setSubmenu_(submenu)
+        self._titled.append((parent, title))
+        return parent
 
     def start(self) -> None:
         app = NSApplication.sharedApplication()
@@ -65,7 +79,7 @@ class Tray:
         menu.setDelegate_(self._target)
 
         a = self.actions
-        menu.addItem_(self._item(f"Przetłumacz zaznaczenie   {a.hotkey_label}", a.translate_selection))
+        menu.addItem_(self._titled_item(lambda: t("menu.translate", hotkey=a.hotkey_label), a.translate_selection))
         menu.addItem_(NSMenuItem.separatorItem())
 
         languages = NSMenu.alloc().init()
@@ -73,18 +87,23 @@ class Tray:
             item = self._item(name, lambda code=code: a.set_target_language(code))
             self._language_items[code] = item
             languages.addItem_(item)
-        parent = NSMenuItem.alloc().initWithTitle_action_keyEquivalent_("Tłumacz na", None, "")
-        parent.setSubmenu_(languages)
-        menu.addItem_(parent)
+        menu.addItem_(self._submenu(lambda: t("menu.target"), languages))
 
-        self._definitions_item = self._item("Definicje pojedynczych słów", a.toggle_definitions)
+        self._definitions_item = self._titled_item(lambda: t("menu.definitions"), a.toggle_definitions)
         menu.addItem_(self._definitions_item)
-        self._login_item = self._item("Uruchamiaj przy logowaniu", a.toggle_login)
+        self._login_item = self._titled_item(lambda: t("menu.login"), a.toggle_login)
         menu.addItem_(self._login_item)
+
+        ui_languages = NSMenu.alloc().init()  # język interfejsu: English / Polski
+        for code, name in UI_LANGUAGES.items():
+            item = self._item(name, lambda code=code: a.set_ui_language(code))
+            self._ui_language_items[code] = item
+            ui_languages.addItem_(item)
+        menu.addItem_(self._submenu(lambda: t("menu.language"), ui_languages))
         menu.addItem_(NSMenuItem.separatorItem())
         self._update_item = self._item(a.update_menu_title(), a.update_clicked)
         menu.addItem_(self._update_item)
-        menu.addItem_(self._item("Zakończ", a.quit, "q"))
+        menu.addItem_(self._titled_item(lambda: t("menu.quit"), a.quit, "q"))
 
         self._status = NSStatusBar.systemStatusBar().statusItemWithLength_(NSVariableStatusItemLength)
         icon = NSImage.imageWithSystemSymbolName_accessibilityDescription_("character.bubble", "Tłumacz")
@@ -97,12 +116,17 @@ class Tray:
         self.refresh()
 
     def refresh(self) -> None:
-        """Zaznacza ✓ przy aktualnym języku i opcji definicji (przed każdym otwarciem menu)."""
+        """Zaznacza ✓ przy aktualnych opcjach i odświeża teksty (przed każdym otwarciem menu)."""
         if not hasattr(self, "_definitions_item"):
             return  # menu jeszcze nie powstało
         current = self.actions.target_language()
         for code, item in self._language_items.items():
             item.setState_(1 if code == current else 0)
+        ui_language = self.actions.ui_language()
+        for code, item in self._ui_language_items.items():
+            item.setState_(1 if code == ui_language else 0)
+        for item, title in self._titled:
+            item.setTitle_(title())
         self._definitions_item.setState_(1 if self.actions.definitions_enabled() else 0)
         self._login_item.setState_(1 if self.actions.login_enabled() else 0)
         self._update_item.setTitle_(self.actions.update_menu_title())

@@ -14,6 +14,7 @@ from typing import Callable, Optional, Sequence
 
 from .dictionary import Definition
 from .fonts import mono, sans
+from .i18n import t
 from .translate import Translation
 
 WIDTH = 400
@@ -121,8 +122,8 @@ class Bubble(tk.Toplevel):
         row = tk.Frame(self.body, bg=PANEL)
         row.pack(fill="x", padx=PAD, pady=(12, PAD))
         if copy:
-            self._button(row, "Kopiuj", self.copy_translation).pack(side="left")
-        self._button(row, "Zamknij", lambda: self.close(by_user=True), primary=False, key="esc").pack(side="right")
+            self._button(row, t("popup.copy"), self.copy_translation).pack(side="left")
+        self._button(row, t("popup.close"), lambda: self.close(by_user=True), primary=False, key="esc").pack(side="right")
 
     def _button(self, parent: tk.Misc, text: str, command, primary: bool = True, key: str = "") -> tk.Canvas:
         """Przycisk rysowany na płótnie (Tk na macOS nie koloruje zwykłych przycisków).
@@ -154,7 +155,7 @@ class Bubble(tk.Toplevel):
 
     def show_loading(self, original: str) -> None:
         self._clear()
-        dot, _ = self._header([("● ", RED), ("TŁUMACZĘ", DIM)])
+        dot, _ = self._header([("● ", RED), (t("popup.translating"), DIM)])
         self._label(_shorten(original, 90), self.f_original, MUTED)
         # Szare paski w miejscu, gdzie zaraz pojawi się tłumaczenie.
         width = WIDTH - 2 * (INSET + PAD)
@@ -211,10 +212,12 @@ class Bubble(tk.Toplevel):
         tk.Label(row, text=meaning, font=self.f_text, fg=MUTED, bg=PANEL, justify="left", anchor="w",
                  padx=0, pady=0, bd=0, wraplength=WIDTH - 2 * (INSET + PAD) - 30).pack(side="left", fill="x")
 
-    def show_error(self, message: str, title: str = "Nie udało się") -> None:
+    def show_error(self, message: str, title: Optional[str] = None) -> None:
+        """Bez tytułu to błąd („Nie udało się”); z tytułem — podpowiedź."""
         self._clear()
-        failed = title == "Nie udało się"
-        self._header([("● ", RED), ("BŁĄD" if failed else "PODPOWIEDŹ", DIM)])
+        failed = title is None
+        title = t("popup.failed") if failed else title
+        self._header([("● ", RED), (t("popup.error") if failed else t("popup.hint"), DIM)])
         self._label(title, self.f_title, ERROR if failed else FG)
         self._label(message, self.f_text, MUTED, pady=(6, 0))
         self._footer()
@@ -223,9 +226,9 @@ class Bubble(tk.Toplevel):
     def show_update(self, version: str, on_download: Callable[[], None]) -> None:
         """Powiadomienie o nowej wersji: Pobierz otwiera plik z GitHuba."""
         self._clear()
-        self._header([("● ", RED), ("AKTUALIZACJA", DIM)])
-        self._label(f"Nowa wersja {version}", self.f_title, FG)
-        self._label("Pobierz ją i zastąp obecną aplikację. Ustawienia zostaną.", self.f_text, MUTED, pady=(6, 0))
+        self._header([("● ", RED), (t("popup.update"), DIM)])
+        self._label(t("popup.new_version", version=version), self.f_title, FG)
+        self._label(t("popup.update_text"), self.f_text, MUTED, pady=(6, 0))
         self._line(pady=(16, 0))
         row = tk.Frame(self.body, bg=PANEL)
         row.pack(fill="x", padx=PAD, pady=(12, PAD))
@@ -234,14 +237,14 @@ class Bubble(tk.Toplevel):
             on_download()
             self.close(by_user=True)
 
-        self._button(row, "Pobierz", download).pack(side="left")
-        self._button(row, "Później", lambda: self.close(by_user=True), primary=False, key="esc").pack(side="right")
+        self._button(row, t("popup.download"), download).pack(side="left")
+        self._button(row, t("popup.later"), lambda: self.close(by_user=True), primary=False, key="esc").pack(side="right")
         self._place()
 
     def show_notice(self, title: str, message: str) -> None:
         """Krótka informacja (np. „Masz najnowszą wersję”)."""
         self._clear()
-        self._header([("● ", RED), ("AKTUALIZACJA", DIM)])
+        self._header([("● ", RED), (t("popup.update"), DIM)])
         self._label(title, self.f_title, FG)
         self._label(message, self.f_text, MUTED, pady=(6, 0))
         self._footer()
@@ -380,7 +383,7 @@ def demo(original: str = "serendipity") -> None:
     bubble = Bubble(root, x, y)
     bubble.show_loading(original)
     fake = Translation(original, "szczęśliwy traf", "en", "pl")
-    defs = [Definition("rzeczownik", ("Finding something good without looking for it.",))]
+    defs = [Definition(t("pos.Noun"), ("Finding something good without looking for it.",))]
     root.after(600, lambda: bubble.show_result(fake, defs))
     bubble.bind("<Destroy>", lambda e: root.destroy() if e.widget is bubble else None)
     root.mainloop()

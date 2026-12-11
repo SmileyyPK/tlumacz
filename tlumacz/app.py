@@ -8,9 +8,10 @@ import tkinter as tk
 import webbrowser
 from typing import Callable, Optional
 
-from . import APP_NAME, REPO, __version__, autostart, updates
+from . import APP_NAME, REPO, __version__, autostart, i18n, updates
 from .dictionary import define, is_single_word
 from .fonts import load_fonts
+from .i18n import t
 from .hotkey import GlobalHotkey, HotkeyError
 from .popup import Bubble
 from .selection import PermissionNeeded, default_grabber
@@ -27,6 +28,7 @@ class TranslatorApp:
         self.root = tk.Tk()
         self.root.withdraw()  # główne okno jest niewidoczne — pokazujemy tylko dymki
         self.settings = load_settings()
+        i18n.set_language(self.settings.language)
         self.grabber = default_grabber()
         self.focus = FocusKeeper()
         self.bubble: Optional[Bubble] = None
@@ -35,10 +37,14 @@ class TranslatorApp:
         self._request = 0  # numer ostatniego zapytania — spóźnione odpowiedzi odrzucamy
         self.update_release: Optional[updates.Release] = None
         self._update_announced = ""  # o tej wersji już raz powiedzieliśmy dymkiem
+        self._hotkey_failed = False  # skrót zajęty — zostaje tylko menu
 
         self.hotkey = GlobalHotkey(lambda: self.call_soon(self.translate_selection))
-        self.hotkey_label = self.hotkey.label
         self.tray = Tray(self)
+
+    @property
+    def hotkey_label(self) -> str:
+        return t("app.hotkey_fallback") if self._hotkey_failed else self.hotkey.label
 
     # ---------- wątki ----------
 
@@ -78,8 +84,9 @@ class TranslatorApp:
             finally:
                 self.call_soon(self._grab_finished)
             if not text:
-                hint = f"Najpierw zaznacz tekst, a potem wciśnij {self.hotkey_label}."
-                self._on_main(request, lambda: self._new_bubble(x, y).show_error(hint, title="Brak zaznaczenia"))
+                hint = t("app.no_selection", hotkey=self.hotkey_label)
+                title = t("app.no_selection_title")
+                self._on_main(request, lambda: self._new_bubble(x, y).show_error(hint, title=title))
                 return
 
             self._on_main(request, lambda: self._new_bubble(x, y).show_loading(text))
@@ -145,6 +152,16 @@ class TranslatorApp:
         self.settings.save()
         self.tray.refresh()
 
+    def ui_language(self) -> str:
+        return self.settings.language
+
+    def set_ui_language(self, code: str) -> None:
+        """Język interfejsu: menu przebudowuje się od razu, nowe dymki mówią już w nowym języku."""
+        self.settings.set_language(code)
+        self.settings.save()
+        i18n.set_language(code)
+        self.tray.refresh()
+
     def login_available(self) -> bool:
         return autostart.available()
 
@@ -155,15 +172,16 @@ class TranslatorApp:
         try:
             autostart.set_enabled(not autostart.is_enabled())
         except OSError as error:
-            self._notice_bubble(manual=True).show_error(str(error.strerror or error), title="Start przy logowaniu")
+            self._notice_bubble(manual=True).show_error(str(error.strerror or error),
+                                                        title=t("app.login_title"))
         self.tray.refresh()
 
     # ---------- aktualizacje (z menu i raz na dobę) ----------
 
     def update_menu_title(self) -> str:
         if self.update_release:
-            return f"Pobierz nową wersję {self.update_release.version}…"
-        return f"Sprawdź aktualizacje (v{__version__})…"
+            return t("app.update_download", version=self.update_release.version)
+        return t("app.update_check", version=__version__)
 
     def update_clicked(self) -> None:
         if self.update_release:
@@ -188,8 +206,8 @@ class TranslatorApp:
             self._update_announced = found.version
             self._notice_bubble(manual).show_update(found.version, self._download_update)
         elif manual:
-            title = "Nie udało się sprawdzić" if error else "Masz najnowszą wersję"
-            self._notice_bubble(manual).show_notice(title, error or f"Tłumacz {__version__} jest aktualny.")
+            title = t("app.update_failed") if error else t("app.up_to_date_title")
+            self._notice_bubble(manual).show_notice(title, error or t("app.up_to_date", version=__version__))
 
     def _notice_bubble(self, manual: bool) -> Bubble:
         if manual:  # kliknięto w menu: dymek przy kursorze
@@ -210,12 +228,12 @@ class TranslatorApp:
             self.hotkey.start()
         except HotkeyError as error:
             print(f"⚠️  {error}")
-            self.hotkey_label = "menu w zasobniku"
+            self._hotkey_failed = True
         self.tray.start()
         self.root.after(50, self._pump)
         if updates.auto_check_allowed():
             self.root.after(5000, self.check_updates)
-        print(f"Tłumacz działa w tle. Zaznacz tekst i wciśnij {self.hotkey_label}.")
+        print(t("app.running", hotkey=self.hotkey_label))
         try:
             self.root.mainloop()
         finally:

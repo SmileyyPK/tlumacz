@@ -2,8 +2,10 @@
 
 import sys
 
+from .i18n import t
+
 if sys.platform not in ("darwin", "win32"):
-    sys.exit("Tłumacz działa na macOS i Windowsie.")
+    sys.exit(t("app.unsupported"))
 
 from .app import run
 

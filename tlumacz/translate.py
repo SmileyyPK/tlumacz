@@ -7,6 +7,8 @@ from typing import Optional
 
 import requests
 
+from .i18n import t
+
 API_URL = "https://api.mymemory.translated.net/get"
 USER_AGENT = "tlumacz-skrot/1.0 (python-requests)"
 MAX_CHARS = 500  # tyle przyjmuje MyMemory w jednym zapytaniu
@@ -49,17 +51,17 @@ def _request(text: str, source: str, target: str, session: requests.Session) -> 
         response.raise_for_status()
         data = response.json()
     except requests.RequestException as error:
-        raise TranslationError("Brak połączenia z serwisem tłumaczeń.") from error
+        raise TranslationError(t("err.offline")) from error
     except ValueError as error:
-        raise TranslationError("Serwis tłumaczeń zwrócił dziwną odpowiedź.") from error
+        raise TranslationError(t("err.bad_response")) from error
 
     if data.get("quotaFinished"):
-        raise TranslationError("Wyczerpano dzienny limit darmowych tłumaczeń. Spróbuj jutro.")
+        raise TranslationError(t("err.quota"))
     details = str(data.get("responseDetails") or "")
     if "DISTINCT LANGUAGES" in details.upper():
         raise SameLanguage(details)
     if int(data.get("responseStatus", 0)) != 200:
-        raise TranslationError(str(data.get("responseDetails") or "Serwis tłumaczeń odmówił."))
+        raise TranslationError(str(data.get("responseDetails") or t("err.refused")))
     return data["responseData"]
 
 
@@ -82,7 +84,7 @@ def translate(
     """
     text = " ".join(text.split())[:MAX_CHARS]
     if not text:
-        raise TranslationError("Nic nie zaznaczono.")
+        raise TranslationError(t("err.empty"))
     session = session or requests.Session()
 
     try:

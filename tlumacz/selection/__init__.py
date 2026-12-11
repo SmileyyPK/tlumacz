@@ -2,6 +2,7 @@
 
 import sys
 
+from ..i18n import t
 from .base import PermissionNeeded, SelectionGrabber
 
 if sys.platform == "darwin":
@@ -9,7 +10,7 @@ if sys.platform == "darwin":
 elif sys.platform == "win32":
     from ._windows import WindowsBackend as SystemBackend
 else:
-    raise ImportError("Tłumacz działa na macOS i Windowsie.")
+    raise ImportError(t("app.unsupported"))
 
 
 def default_grabber() -> SelectionGrabber:
