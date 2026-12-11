@@ -1,152 +1,169 @@
 <p align="center">
-  <img src="assets/icon.svg" width="128" height="128" alt="Ikona Tłumacza">
+  <img src="assets/icon.svg" width="128" height="128" alt="Tłumacz icon">
 </p>
 
 <h1 align="center">Tłumacz</h1>
 
 <p align="center">
-  <b>Zaznacz tekst w dowolnej aplikacji, wciśnij skrót, a tłumaczenie pojawi się obok kursora.</b><br>
-  Dla pojedynczych słów dostajesz też definicję ze słownika. Działa na macOS i Windowsie, z paska menu albo zasobnika.
+  <b>Select text in any app, press a shortcut, and the translation appears next to your cursor.</b><br>
+  For single words you also get a dictionary definition. Works on macOS and Windows, from the menu bar or the system tray.
 </p>
 
 <p align="center">
-  <a href="https://github.com/SmileyyPK/tlumacz/releases/latest"><img src="https://img.shields.io/github/v/release/SmileyyPK/tlumacz?label=wydanie&color=ff2a3d" alt="Najnowsze wydanie"></a>
+  <a href="https://github.com/SmileyyPK/tlumacz/releases/latest"><img src="https://img.shields.io/github/v/release/SmileyyPK/tlumacz?label=release&color=ff2a3d" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/macOS-Apple%20Silicon%20%2B%20Intel-111?logo=apple" alt="macOS">
-  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows&logoColor=white" alt="Windows 10 i 11">
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows&logoColor=white" alt="Windows 10 and 11">
   <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python">
-  <img src="https://img.shields.io/badge/MyMemory-tłumaczenia-2EA44F" alt="MyMemory">
-  <img src="https://img.shields.io/badge/Wiktionary-definicje-6B7280" alt="Wiktionary">
-  <a href="https://github.com/SmileyyPK/tlumacz/actions/workflows/tests.yml"><img src="https://github.com/SmileyyPK/tlumacz/actions/workflows/tests.yml/badge.svg" alt="Testy"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licencja-MIT-blue" alt="Licencja MIT"></a>
+  <img src="https://img.shields.io/badge/MyMemory-translations-2EA44F" alt="MyMemory">
+  <img src="https://img.shields.io/badge/Wiktionary-definitions-6B7280" alt="Wiktionary">
+  <a href="https://github.com/SmileyyPK/tlumacz/actions/workflows/tests.yml"><img src="https://github.com/SmileyyPK/tlumacz/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
 </p>
 
 <p align="center">
-  <a href="https://smileyypk.github.io/"><b>smileyypk.github.io</b></a> · wszystkie moje aplikacje w jednym miejscu
+  <a href="https://smileyypk.github.io/"><b>smileyypk.github.io</b></a> · all my apps in one place
 </p>
 
 ---
 
-## W skrócie
+## At a glance
 
-| macOS | Windows | Co się dzieje |
+| macOS | Windows | What happens |
 |:---:|:---:|---|
-| **⌃⌘T** | **Ctrl+Alt+T** | Zaznaczony tekst jest **tłumaczony**, a wynik pojawia się w dymku przy kursorze. |
-| **Esc** | **Esc** | Dymek się zamyka i wracasz do swojej aplikacji. |
-| **Kopiuj** | **Kopiuj** | Tłumaczenie trafia do schowka. |
+| **⌃⌘T** | **Ctrl+Alt+T** | The selected text is **translated** and the result appears in a bubble next to the cursor. |
+| **Esc** | **Esc** | The bubble closes and you're back in your app. |
+| **Copy** | **Copy** | The translation goes to the clipboard. |
 
-Język wykrywa się sam (angielski → polski, polski → angielski), a to, co miałeś w schowku, wraca na miejsce.
-Nie trzeba żadnego konta ani klucza API.
+The language is detected automatically (English → Polish, Polish → English), and whatever was on your clipboard
+is put back. No account or API key needed.
 
-## Spis treści
+## Contents
 
-- [Funkcje](#funkcje)
-- [Jak to wygląda](#jak-to-wygląda)
-- [Pobierz](#-pobierz)
-- [Pierwsze uruchomienie](#pierwsze-uruchomienie)
-- [Jak używać](#jak-używać)
-- [Prywatność](#prywatność)
-- [Ograniczenia i rozwiązywanie problemów](#ograniczenia-i-rozwiązywanie-problemów)
-- [Budowanie ze źródeł](#budowanie-ze-źródeł)
-- [Jak to działa (architektura)](#jak-to-działa-architektura)
-- [Wydawanie nowej wersji](#wydawanie-nowej-wersji)
-- [Odinstalowanie](#odinstalowanie)
-- [Licencja](#licencja)
+- [Features](#-features)
+- [What it looks like](#what-it-looks-like)
+- [Download](#-download)
+- [First launch](#first-launch)
+- [How to use](#how-to-use)
+- [Settings](#settings)
+- [Privacy](#privacy)
+- [Limitations and troubleshooting](#limitations-and-troubleshooting)
+- [Build from source](#build-from-source)
+- [Architecture](#architecture)
+- [Releasing a new version](#releasing-a-new-version)
+- [Uninstall](#uninstall)
+- [License](#license)
 
-## Funkcje
+## ✨ Features
 
-| | Funkcja | Opis |
+| | Feature | Description |
 |---|---|---|
-| ⌨️ | **Skrót z każdego miejsca** | `⌃⌘T` na macOS, `Ctrl+Alt+T` na Windowsie: w przeglądarce, PDF-ie, Wordzie, Discordzie… |
-| 💬 | **Dymek przy kursorze** | Tłumaczenie pojawia się tam, gdzie patrzysz, i nie wychodzi poza ekran. |
-| 🔄 | **W obie strony** | Angielski → polski i polski → angielski jednym skrótem. Język wykrywa się automatycznie. |
-| 📖 | **Definicje słów** | Przy jednym słowie dostajesz część mowy i do 3 znaczeń z Wiktionary. |
-| 📋 | **Schowek jest bezpieczny** | Program na chwilę kopiuje zaznaczenie, a potem przywraca to, co miałeś w schowku. |
-| 🌍 | **7 języków docelowych** | Polski, angielski, niemiecki, hiszpański, francuski, włoski, ukraiński (wybór w menu). |
-| 🔔 | **Powiadomienie o aktualizacji** | Przy starcie i raz na dobę sprawdza na GitHubie, czy jest nowa wersja. Gdy jest, pokazuje dymek z przyciskiem **Pobierz**, a w menu pojawia się **Pobierz nową wersję**. |
-| 🚀 | **Start przy logowaniu** | Jedna pozycja w menu. Po zalogowaniu Tłumacz czeka w pasku menu / zasobniku. |
-| 🆓 | **Bez kluczy i kont** | Darmowe API MyMemory i Wiktionary. Instalujesz i działa. |
+| ⌨️ | **Shortcut from anywhere** | `⌃⌘T` on macOS, `Ctrl+Alt+T` on Windows: in a browser, PDF, Word, Discord… |
+| 💬 | **Bubble at the cursor** | The translation appears where you're looking and never goes off-screen. |
+| 🔄 | **Both ways** | English → Polish and Polish → English with one shortcut. The language is detected automatically. |
+| 📖 | **Word definitions** | For a single word you get the part of speech and up to 3 meanings from Wiktionary. |
+| 📋 | **Your clipboard is safe** | The app briefly copies the selection, then restores what was on your clipboard. |
+| 🌍 | **7 target languages** | Polish, English, German, Spanish, French, Italian, Ukrainian (chosen in the menu). |
+| 🗣️ | **English or Polish interface** | English by default; switch to Polish in the menu under **Language**. Applied immediately. |
+| 🔔 | **Update notification** | Checks GitHub for a new version at startup and once a day. If there is one, it shows a bubble with a **Download** button, and the menu shows **Download new version**. |
+| 🚀 | **Launch at login** | One menu item. After you log in, Tłumacz waits in the menu bar / tray. |
+| 🆓 | **No keys, no accounts** | Free MyMemory and Wiktionary APIs. Install and go. |
 
-## Jak to wygląda
+## What it looks like
 
 ```
-          zaznaczony tekst▏
-                          ↖ kursor
+          selected text▏
+                       ↖ cursor
             ╭──────────────────────────────────────────╮
             │ EN → PL                         Tłumacz. │
             │ serendipity                              │
             │ szczęśliwy traf                          │
             │ ──────────────────────────────────────── │
-            │ rzeczownik                               │
+            │ noun                                     │
             │ 01  The phenomenon of making an          │
             │     unplanned, fortunate discovery…      │
             │ ──────────────────────────────────────── │
-            │ [ Kopiuj ]               [ Zamknij esc ] │
+            │ [ Copy ]                   [ Close esc ] │
             ╰──────────────────────────────────────────╯
 ```
 
-Dymek wygląda jak strona [smileyypk.github.io](https://smileyypk.github.io): czarna karta, czerwony akcent,
-czcionki Space Grotesk i JetBrains Mono (dołączone do programu).
+The bubble looks like the [smileyypk.github.io](https://smileyypk.github.io) site: a black card, a red accent,
+and the Space Grotesk and JetBrains Mono fonts (bundled with the app).
 
-## 📥 Pobierz
+## 📥 Download
 
-Gotowe wersje, bez instalowania Pythona, są w [Releases](https://github.com/SmileyyPK/tlumacz/releases/latest)
-i na stronie [smileyypk.github.io](https://smileyypk.github.io):
+Ready-made builds, no Python needed, are in [Releases](https://github.com/SmileyyPK/tlumacz/releases/latest)
+and on [smileyypk.github.io](https://smileyypk.github.io):
 
-| System | Plik |
+| System | File |
 |---|---|
-| macOS – Apple Silicon (M1 i nowsze) | [Tlumacz-macOS-AppleSilicon.zip](https://github.com/SmileyyPK/tlumacz/releases/latest/download/Tlumacz-macOS-AppleSilicon.zip) |
+| macOS – Apple Silicon (M1 and newer) | [Tlumacz-macOS-AppleSilicon.zip](https://github.com/SmileyyPK/tlumacz/releases/latest/download/Tlumacz-macOS-AppleSilicon.zip) |
 | macOS – Intel | [Tlumacz-macOS-Intel.zip](https://github.com/SmileyyPK/tlumacz/releases/latest/download/Tlumacz-macOS-Intel.zip) |
-| Windows 10 i 11 | [Tlumacz-Windows.exe](https://github.com/SmileyyPK/tlumacz/releases/latest/download/Tlumacz-Windows.exe) |
+| Windows 10 and 11 | [Tlumacz-Windows.exe](https://github.com/SmileyyPK/tlumacz/releases/latest/download/Tlumacz-Windows.exe) |
 
-## Pierwsze uruchomienie
+## First launch
 
-1. **Ostrzeżenie systemu.** Aplikacja nie jest podpisana płatnym certyfikatem, więc za pierwszym razem:
-   na macOS **Ustawienia systemowe → Prywatność i ochrona → Otwórz mimo to**, na Windowsie
-   **Więcej informacji → Uruchom mimo to**.
-2. **macOS: zgoda na Dostępność.** Żeby skopiować zaznaczenie, program musi „wcisnąć” ⌘C, a na to macOS wymaga
-   zgody. Przy pierwszym użyciu skrótu system sam o nią zapyta: **Ustawienia systemowe → Prywatność i ochrona →
-   Dostępność** → włącz **Tłumacz**, a potem uruchom go ponownie.
-3. W pasku menu (🌐) albo w zasobniku obok zegara (**Tł**) pojawi się ikona. Okna głównego nie ma.
-4. **Start razem z systemem:** w menu zaznacz **Uruchamiaj przy logowaniu**.
+1. **System warning.** The app isn't signed with a paid certificate, so the first time:
+   on macOS go to **System Settings → Privacy & Security → Open Anyway**; on Windows click
+   **More info → Run anyway**.
+2. **macOS: Accessibility permission.** To copy the selection, the app has to "press" ⌘C, and macOS requires
+   permission for that. The system asks for it the first time you use the shortcut: **System Settings → Privacy &
+   Security → Accessibility** → turn on **Tłumacz**, then start it again.
+3. An icon appears in the menu bar (🌐) or in the tray next to the clock (**Tł**). There's no main window.
+4. **Start with the system:** tick **Launch at login** in the menu.
 
-> Na Windowsie żadne zgody nie są potrzebne.
+> On Windows no permissions are needed.
 
-## Jak używać
+## How to use
 
-1. Zaznacz tekst gdziekolwiek.
-2. Wciśnij **`⌃⌘T`** (macOS) albo **`Ctrl+Alt+T`** (Windows).
-3. Czytaj. **Esc** (albo **Zamknij**) zamyka dymek i wraca do Twojej aplikacji, **Kopiuj** kopiuje tłumaczenie.
+1. Select text anywhere.
+2. Press **`⌃⌘T`** (macOS) or **`Ctrl+Alt+T`** (Windows).
+3. Read. **Esc** (or **Close**) closes the bubble and returns to your app; **Copy** copies the translation.
 
-**Menu** (🌐 w pasku menu, **Tł** w zasobniku): **Przetłumacz zaznaczenie**, **Tłumacz na** (7 języków),
-**Definicje pojedynczych słów** (włącz/wyłącz), **Uruchamiaj przy logowaniu**, **Sprawdź aktualizacje** (albo **Pobierz nową wersję**, gdy jest),
-**Zakończ**. Ustawienia zapisują się w `~/.tlumacz/settings.json`.
+**Menu** (🌐 in the menu bar, **Tł** in the tray): **Translate selection**, **Translate to** (7 languages),
+**Single-word definitions** (on/off), **Launch at login**, **Language** (English / Polski),
+**Check for updates** (or **Download new version** when there is one), **Quit**.
 
-## Prywatność
+## Settings
 
-- 🌐 **Zaznaczony tekst jest wysyłany** do darmowych serwisów **MyMemory** (tłumaczenie) i **Wiktionary**
-  (definicje), i tylko wtedy, gdy wciśniesz skrót. Nie tłumacz w ten sposób haseł, danych osobowych ani poufnych
-  dokumentów.
-- 🔔 **Sprawdzanie aktualizacji:** jedno zapytanie do `api.github.com` o najnowsze wydanie, bez żadnych Twoich
-  danych. Automatyczne sprawdzanie wyłączysz zmienną środowiskową `SMILEYY_NO_UPDATE_CHECK=1`.
-- 📝 **Bez historii.** Program nie zapisuje tłumaczeń.
-- 📋 **Schowek wraca na miejsce:** wszystkie formaty (tekst, RTF, HTML, obrazki) są przywracane po odczytaniu zaznaczenia.
+Everything is set from the menu and saved in `~/.tlumacz/settings.json`
+(on Windows `%USERPROFILE%\.tlumacz\settings.json`):
 
-## Ograniczenia i rozwiązywanie problemów
+| Setting | Menu item | Default |
+|---|---|---|
+| Target language | **Translate to** | Polish (Polish text goes to English) |
+| Single-word definitions | **Single-word definitions** | on |
+| Interface language | **Language** → English / Polski | English |
+| Launch at login | **Launch at login** | off (stored by the system, not in the file) |
 
-- **Limit:** darmowe MyMemory ma limit ok. **5000 znaków dziennie**, a jedno zapytanie to maks. 500 znaków.
-- **Windows:** programy uruchomione „jako administrator” nie przyjmują symulowanego `Ctrl+C`.
-- **Definicje** pochodzą z angielskiej Wiktionary, więc dla polskich słów znaczenia są po angielsku.
-- **macOS: „Brak zaznaczenia” mimo zaznaczonego tekstu.** Sprawdź zgodę w **Dostępności**. Po jej włączeniu
-  uruchom Tłumacza ponownie. Przy wersji ze źródeł zgodę dostaje aplikacja, z której go uruchamiasz
+The interface language is separate from the translation languages and is applied immediately: the menu switches
+at once and the next bubble is in the new language. Settings files from older versions get English.
+
+## Privacy
+
+- 🌐 **The selected text is sent** to the free **MyMemory** (translation) and **Wiktionary** (definitions)
+  services, and only when you press the shortcut. Don't translate passwords, personal data or confidential
+  documents this way.
+- 🔔 **Update check:** one request to `api.github.com` for the latest release, with none of your data.
+  Turn off automatic checks with the environment variable `SMILEYY_NO_UPDATE_CHECK=1`.
+- 📝 **No history.** The app doesn't store translations.
+- 📋 **Your clipboard is restored:** all formats (text, RTF, HTML, images) are put back after the selection is read.
+
+## Limitations and troubleshooting
+
+- **Limit:** free MyMemory allows about **5000 characters a day**, and one request is at most 500 characters.
+- **Windows:** programs running "as administrator" don't accept a simulated `Ctrl+C`.
+- **Definitions** come from the English Wiktionary, so meanings of Polish words are in English.
+- **macOS: "Nothing selected" even though text is selected.** Check the **Accessibility** permission. After
+  turning it on, restart Tłumacz. When running from source, the permission goes to the app you start it from
   (Terminal, iTerm, VS Code…).
-- **Skrót nie działa:** inny program mógł zająć tę samą kombinację.
-- **Nie startuje po zalogowaniu:** po przeniesieniu aplikacji (np. do **Aplikacji**) uruchom ją raz ręcznie,
-  a sama poprawi zapisaną ścieżkę. Na macOS sprawdź też **Ustawienia systemowe → Ogólne → Rzeczy otwierane
-  podczas logowania** („Pozwól w tle”). Na Windowsie opcja działa tylko w wersji `.exe`.
+- **The shortcut doesn't work:** another program may have taken the same key combination.
+- **Doesn't start after login:** after moving the app (e.g. to **Applications**), start it once by hand and it
+  fixes the saved path itself. On macOS also check **System Settings → General → Login Items**
+  ("Allow in the Background"). On Windows the option only works in the `.exe` version.
 
-## Budowanie ze źródeł
+## Build from source
 
-**macOS:** Python 3.10+ z Tk (`brew install python-tk@3.12`):
+**macOS:** Python 3.10+ with Tk (`brew install python-tk@3.12`):
 
 ```bash
 git clone https://github.com/SmileyyPK/tlumacz.git
@@ -156,7 +173,7 @@ pip install -r requirements.txt
 python -m tlumacz
 ```
 
-**Windows:** Python 3.10+ z [python.org](https://www.python.org/downloads/):
+**Windows:** Python 3.10+ from [python.org](https://www.python.org/downloads/):
 
 ```powershell
 git clone https://github.com/SmileyyPK/tlumacz.git
@@ -166,93 +183,97 @@ pip install -r requirements.txt
 pythonw -m tlumacz
 ```
 
-`pythonw` uruchamia program bez okna konsoli. Wersja do pobrania: `pip install pyinstaller` i
+`pythonw` runs the app without a console window. Downloadable build: `pip install pyinstaller` and
 `python packaging/build.py`.
 
-**Testy (30):**
+**Tests (60):**
 
 ```bash
 python -m unittest -v
 ```
 
-W CI na Windowsie test otwiera prawdziwe pole tekstowe, zaznacza w nim tekst, wysyła `Ctrl+C` przez `SendInput`
-i sprawdza, że schowek wrócił do poprzedniej zawartości.
+In CI on Windows a test opens a real text field, selects text in it, sends `Ctrl+C` via `SendInput`
+and checks that the clipboard got its previous contents back.
 
-## Jak to działa (architektura)
+## Architecture
 
 ```
 tlumacz/
-├── __main__.py         // start
-├── app.py              // skrót → zaznaczenie → tłumaczenie → dymek
-├── popup.py            // dymek przy kursorze (tkinter)
-├── fonts.py            // czcionki strony dla Tk (rejestrowane tylko dla procesu)
-├── translate.py        // MyMemory: tłumaczenie + wykrywanie języka
-├── dictionary.py       // Wiktionary: definicje słów
+├── __main__.py         // entry point
+├── app.py              // shortcut → selection → translation → bubble
+├── popup.py            // bubble at the cursor (tkinter)
+├── i18n.py             // interface texts: English (default) and Polish
+├── fonts.py            // site fonts for Tk (registered for this process only)
+├── translate.py        // MyMemory: translation + language detection
+├── dictionary.py       // Wiktionary: word definitions
 ├── settings.py         // ~/.tlumacz/settings.json
-├── updates.py          // sprawdzanie aktualizacji (GitHub Releases)
-├── autostart.py        // start przy logowaniu: LaunchAgent (macOS), klucz Run (Windows)
-├── hotkey/             // skrót globalny: Carbon (macOS) / RegisterHotKey (Windows)
-├── selection/          // kopiowanie zaznaczenia i przywracanie schowka
-│   ├── base.py         //   wspólny algorytm
+├── updates.py          // update check (GitHub Releases)
+├── autostart.py        // launch at login: LaunchAgent (macOS), Run key (Windows)
+├── hotkey/             // global shortcut: Carbon (macOS) / RegisterHotKey (Windows)
+├── selection/          // copying the selection and restoring the clipboard
+│   ├── base.py         //   shared algorithm
 │   ├── _macos.py       //   Quartz + NSPasteboard
 │   └── _windows.py     //   SendInput + pywin32
-└── tray/               // pasek menu (NSStatusItem) / zasobnik (pystray)
+└── tray/               // menu bar (NSStatusItem) / tray (pystray)
 ```
 
 ```
- skrót  ─▶  zapamiętaj schowek  ─▶  „wciśnij” ⌘C / Ctrl+C  ─▶  czekaj na zmianę schowka
-                                                                       │
- dymek ◀─  MyMemory (+ Wiktionary)  ◀─  przywróć stary schowek  ◀──────┘
+ shortcut ─▶  save clipboard  ─▶  "press" ⌘C / Ctrl+C  ─▶  wait for clipboard change
+                                                                    │
+ bubble ◀─  MyMemory (+ Wiktionary)  ◀─  restore old clipboard  ◀───┘
 ```
 
-**Skrót globalny.** macOS: Carbon `RegisterEventHotKey` przez `ctypes` (rezerwuje jedną kombinację).
-Windows: WinAPI `RegisterHotKey` w osobnym wątku z pętlą `GetMessage`.
+**Global shortcut.** macOS: Carbon `RegisterEventHotKey` via `ctypes` (reserves one key combination).
+Windows: WinAPI `RegisterHotKey` in its own thread with a `GetMessage` loop.
 
-**Zaznaczenie z dowolnej aplikacji.** Nie ma jednego API „daj mi zaznaczony tekst”, więc program robi to, co
-człowiek: kopiuje. Najpierw czeka, aż puścisz klawisze skrótu (inaczej aplikacja dostałaby `Ctrl+Alt+C`),
-potem symuluje kopiowanie (`CGEventPost` na macOS, `SendInput` na Windowsie) i obserwuje licznik schowka
+**Selection from any app.** There's no single "give me the selected text" API, so the app does what a person
+would: it copies. First it waits until you release the shortcut keys (otherwise the app would get `Ctrl+Alt+C`),
+then it simulates copying (`CGEventPost` on macOS, `SendInput` on Windows) and watches the clipboard counter
 (`changeCount` / `GetClipboardSequenceNumber`).
 
-**Wątki.** Kopiowanie i zapytania do sieci idą w tle, a okno dostaje wyniki przez kolejkę. Nowe wciśnięcie
-skrótu zastępuje wolne zapytanie, więc spóźniona odpowiedź nie nadpisze nowej.
+**Threads.** Copying and network requests run in the background, and the window gets results through a queue.
+A new shortcut press replaces a slow request, so a late answer never overwrites a newer one.
 
-**Aktualizacje.** `updates.py` w tle pobiera `releases/latest` z API GitHuba i porównuje numer wersji z tagiem,
-z którego zbudowano aplikację. Dymek o nowej wersji nie zasłoni tłumaczenia: wtedy nowa wersja czeka tylko
-w menu. Uruchomiony ze źródeł Tłumacz sprawdza aktualizacje tylko z menu.
+**Updates.** `updates.py` fetches `releases/latest` from the GitHub API in the background and compares the
+version with the tag the app was built from. An update bubble never covers a translation: in that case the new
+version only waits in the menu. When run from source, Tłumacz checks for updates only from the menu.
 
-**Start przy logowaniu.** Na macOS `autostart.py` zapisuje agenta
-`~/Library/LaunchAgents/pl.smileyy.tlumacz.plist`, na Windowsie ścieżkę do `.exe` w kluczu
-`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. Bez uprawnień administratora. Przy każdym starcie
-Tłumacz sprawdza, czy zapisana ścieżka wciąż jest aktualna.
+**Launch at login.** On macOS `autostart.py` writes the agent
+`~/Library/LaunchAgents/pl.smileyy.tlumacz.plist`; on Windows, the path to the `.exe` in the
+`HKCU\Software\Microsoft\Windows\CurrentVersion\Run` key. No administrator rights. On every start
+Tłumacz checks whether the saved path is still correct.
 
-**Język.** MyMemory wykrywa język źródłowy. Jeśli tekst już jest w języku docelowym, Tłumacz tłumaczy na
-zapasowy (polski ↔ angielski).
+**Translation language.** MyMemory detects the source language. If the text is already in the target language,
+Tłumacz translates into the fallback one (Polish ↔ English).
 
-## Wydawanie nowej wersji
+**Interface language.** All interface texts live in `i18n.py` (`STRINGS["en"]`, `STRINGS["pl"]`, `t(key)`).
+The menu re-reads them on every refresh, so switching the language needs no restart.
 
-Workflow [`release.yml`](.github/workflows/release.yml) buduje wersje na macOS (Apple Silicon i Intel)
-i Windows, testuje spakowaną aplikację i publikuje pliki w Releases:
+## Releasing a new version
+
+The [`release.yml`](.github/workflows/release.yml) workflow builds the macOS (Apple Silicon and Intel)
+and Windows versions, tests the packaged app and publishes the files in Releases:
 
 ```bash
-git tag v1.1.1
+git tag v1.4.0
 git push --tags
 ```
 
-## Odinstalowanie
+## Uninstall
 
-1. Menu (🌐 / **Tł**) → odznacz **Uruchamiaj przy logowaniu**, potem **Zakończ**.
-2. Usuń `Tlumacz.app` z **Aplikacji** albo plik `Tlumacz-Windows.exe`.
-3. Usuń ustawienia: folder `~/.tlumacz` (na Windowsie `%USERPROFILE%\.tlumacz`).
-4. macOS: opcjonalnie usuń aplikację z listy w **Prywatność i ochrona → Dostępność**.
+1. Menu (🌐 / **Tł**) → untick **Launch at login**, then **Quit**.
+2. Delete `Tlumacz.app` from **Applications**, or the `Tlumacz-Windows.exe` file.
+3. Delete the settings: the `~/.tlumacz` folder (on Windows `%USERPROFILE%\.tlumacz`).
+4. macOS: optionally remove the app from **Privacy & Security → Accessibility**.
 
-## Licencja
+## License
 
-[MIT](LICENSE): możesz używać, zmieniać i rozpowszechniać ten kod, jeśli zostawisz informację o autorze.
+[MIT](LICENSE): you may use, change and distribute this code as long as you keep the author notice.
 
-Czcionki [Space Grotesk](https://github.com/floriankarsten/space-grotesk) i
-[JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) w `tlumacz/assets/fonts/` są na licencji
-SIL Open Font License 1.1 (pliki `OFL-*.txt` obok czcionek).
+The [Space Grotesk](https://github.com/floriankarsten/space-grotesk) and
+[JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) fonts in `tlumacz/assets/fonts/` are licensed under
+the SIL Open Font License 1.1 (`OFL-*.txt` files next to the fonts).
 
 ---
 
-<p align="center">Zrobione przez <a href="https://smileyypk.github.io">Smileyy</a> · więcej aplikacji na <a href="https://smileyypk.github.io">smileyypk.github.io</a></p>
+<p align="center">Made by <a href="https://smileyypk.github.io">Smileyy</a> · more apps at <a href="https://smileyypk.github.io">smileyypk.github.io</a></p>
