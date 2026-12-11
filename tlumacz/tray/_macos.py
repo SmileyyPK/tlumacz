@@ -131,6 +131,12 @@ class Tray:
         self._login_item.setState_(1 if self.actions.login_enabled() else 0)
         self._update_item.setTitle_(self.actions.update_menu_title())
 
+    def show_menu(self) -> None:
+        """SmileyyHub --settings: ustawienia są w tym menu, więc rozwijamy je jak po kliknięciu ikonki."""
+        if getattr(self, "_status", None) is not None:
+            NSApplication.sharedApplication().activateIgnoringOtherApps_(True)
+            self._status.button().performClick_(None)
+
     def stop(self) -> None:
         if getattr(self, "_status", None) is not None:
             NSStatusBar.systemStatusBar().removeStatusItem_(self._status)

@@ -84,6 +84,24 @@ class Tray:
             self._icon.title = t("menu.tooltip", hotkey=self.actions.hotkey_label)
             self._icon.update_menu()
 
+    def show_menu(self) -> None:
+        """SmileyyHub --settings: ustawienia są w menu zasobnika. Gdy ikonka już jest, prosimy ją o menu
+        tak, jakby kliknięto ją prawym przyciskiem (komunikat obsłuży wątek zasobnika)."""
+        threading.Thread(target=self._show_menu_when_ready, name="tray-menu", daemon=True).start()
+
+    def _show_menu_when_ready(self) -> None:
+        import time
+
+        from pystray._util import win32 as tray_win32
+        for _ in range(50):
+            icon = self._icon
+            hwnd = getattr(icon, "_hwnd", None)
+            if hwnd and icon.visible:
+                time.sleep(0.3)
+                tray_win32.PostMessage(hwnd, tray_win32.WM_NOTIFY, 0, tray_win32.WM_RBUTTONUP)
+                return
+            time.sleep(0.1)
+
     def stop(self) -> None:
         if self._icon is not None:
             self._icon.stop()

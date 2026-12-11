@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import queue
+import sys
 import threading
 import tkinter as tk
 import webbrowser
@@ -13,6 +14,7 @@ from .dictionary import define, is_single_word
 from .fonts import load_fonts
 from .i18n import t
 from .hotkey import GlobalHotkey, HotkeyError
+from .hub import parse as parse_hub_args
 from .popup import Bubble
 from .selection import PermissionNeeded, default_grabber
 from .settings import load_settings
@@ -23,7 +25,7 @@ UPDATE_EVERY_MS = 24 * 60 * 60 * 1000  # Tłumacz działa w tle całymi dniami �
 
 
 class TranslatorApp:
-    def __init__(self) -> None:
+    def __init__(self, open_settings: bool = False) -> None:
         load_fonts()  # Space Grotesk + JetBrains Mono — przed utworzeniem okna
         self.root = tk.Tk()
         self.root.withdraw()  # główne okno jest niewidoczne — pokazujemy tylko dymki
@@ -38,6 +40,7 @@ class TranslatorApp:
         self.update_release: Optional[updates.Release] = None
         self._update_announced = ""  # o tej wersji już raz powiedzieliśmy dymkiem
         self._hotkey_failed = False  # skrót zajęty — zostaje tylko menu
+        self.open_settings = open_settings  # SmileyyHub --settings: po starcie rozwijamy menu z ustawieniami
 
         self.hotkey = GlobalHotkey(lambda: self.call_soon(self.translate_selection))
         self.tray = Tray(self)
@@ -230,6 +233,8 @@ class TranslatorApp:
             print(f"⚠️  {error}")
             self._hotkey_failed = True
         self.tray.start()
+        if self.open_settings:
+            self.root.after(700, self.tray.show_menu)
         self.root.after(50, self._pump)
         if updates.auto_check_allowed():
             self.root.after(5000, self.check_updates)
@@ -244,5 +249,13 @@ class TranslatorApp:
         self.root.quit()
 
 
-def run() -> None:
-    TranslatorApp().run()
+def run(argv: Optional[list] = None) -> None:
+    hub = parse_hub_args(sys.argv[1:] if argv is None else argv)  # SmileyyHub: --settings, --language
+    if hub.language:
+        settings = load_settings()
+        settings.set_language(hub.language)
+        try:
+            settings.save()
+        except OSError as error:
+            print(f"⚠️  {error}")
+    TranslatorApp(open_settings=hub.settings).run()
