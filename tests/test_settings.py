@@ -26,6 +26,25 @@ class SettingsTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             Settings().set_target("xx")
 
+    def test_ui_language_defaults_to_english(self) -> None:
+        self.assertEqual(Settings().language, "en")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "s.json"
+            path.write_text('{"target": "de", "definitions": false}')  # plik sprzed wersji 1.4
+            self.assertEqual(load_settings(path).language, "en")
+            path.write_text('{"language": "xx"}')
+            self.assertEqual(load_settings(path).language, "en")
+
+    def test_ui_language_persists(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "s.json"
+            settings = Settings()
+            settings.set_language("pl")
+            settings.save(path)
+            self.assertEqual(load_settings(path).language, "pl")
+        with self.assertRaises(ValueError):
+            Settings().set_language("de")  # interfejs tylko po angielsku i po polsku
+
 
 if __name__ == "__main__":
     unittest.main()

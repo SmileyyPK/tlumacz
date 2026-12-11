@@ -39,8 +39,10 @@ class AppTest(unittest.TestCase):
             patch.start()
             self.addCleanup(patch.stop)
 
+        from tlumacz import i18n
         from tlumacz.app import TranslatorApp
 
+        self.addCleanup(i18n.set_language, "en")
         self.app = TranslatorApp()
         self.app.focus = mock.Mock()  # nie przełączamy aplikacji podczas testów
 
@@ -77,13 +79,13 @@ class AppTest(unittest.TestCase):
         self.app.grabber = FakeGrabber(None)
         self.app.translate_selection()
         self.pump()
-        self.assertEqual(self.texts()[0], "Brak zaznaczenia")
+        self.assertEqual(self.texts()[0], "Nothing selected")
 
     def test_network_error_is_shown(self) -> None:
         self.app.grabber = FakeGrabber("offline")
         self.app.translate_selection()
         self.pump()
-        self.assertEqual(self.texts()[0], "Nie udało się")
+        self.assertEqual(self.texts()[0], "Something went wrong")
 
     def test_new_press_replaces_slow_request(self) -> None:
         self.app.grabber = FakeGrabber("slow", "fast")
@@ -102,6 +104,36 @@ class AppTest(unittest.TestCase):
         self.pump()
         self.assertIn("[de] hello", self.texts())
         self.assertEqual(load_settings().target, "de")
+
+    def test_ui_is_english_by_default(self) -> None:
+        from tlumacz import i18n
+
+        self.assertEqual(self.app.ui_language(), "en")
+        self.assertEqual(i18n.get_language(), "en")
+
+    def test_switching_ui_to_polish_is_immediate_and_saved(self) -> None:
+        from tlumacz.settings import load_settings
+
+        self.app.tray = mock.Mock()
+        self.app.set_ui_language("pl")
+        self.app.tray.refresh.assert_called_once()
+        self.assertEqual(load_settings().language, "pl")
+        self.assertIn("Sprawdź aktualizacje", self.app.update_menu_title())
+        self.app.grabber = FakeGrabber(None)
+        self.app.translate_selection()
+        self.pump()
+        self.assertEqual(self.texts()[0], "Brak zaznaczenia")
+
+    def test_saved_polish_is_used_on_start(self) -> None:
+        from tlumacz import i18n
+        from tlumacz.app import TranslatorApp
+        from tlumacz.settings import Settings
+
+        Settings(language="pl").save()
+        app = TranslatorApp()
+        self.addCleanup(app.root.destroy)
+        self.assertEqual(i18n.get_language(), "pl")
+        self.assertIn("Sprawdź aktualizacje", app.update_menu_title())
 
     def test_escape_closes_bubble(self) -> None:
         self.app.grabber = FakeGrabber("serendipity")
@@ -123,8 +155,8 @@ class AppTest(unittest.TestCase):
                 mock.patch("tlumacz.app.webbrowser.open") as browser:
             self.app.update_clicked()
             self.pump(0.3)
-            self.assertIn("Nowa wersja 9.0.0", self.texts())
-            self.assertEqual(self.app.update_menu_title(), "Pobierz nową wersję 9.0.0…")
+            self.assertIn("New version 9.0.0", self.texts())
+            self.assertEqual(self.app.update_menu_title(), "Download new version 9.0.0…")
             self.app.update_clicked()  # drugie kliknięcie w menu pobiera
             browser.assert_called_once_with("https://d")
 
@@ -132,8 +164,8 @@ class AppTest(unittest.TestCase):
         with self.fake_update():
             self.app.update_clicked()
             self.pump(0.3)
-        self.assertEqual(self.texts()[0], "Masz najnowszą wersję")
-        self.assertIn("Sprawdź aktualizacje", self.app.update_menu_title())
+        self.assertEqual(self.texts()[0], "You're up to date")
+        self.assertIn("Check for updates", self.app.update_menu_title())
 
     def test_background_update_does_not_cover_translation(self) -> None:
         from tlumacz.updates import Release
